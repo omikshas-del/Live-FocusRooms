@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b14">
+  <title>FocusFlow — Live Focus Rooms</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <button class="brand" onclick="showJoinScreen()" aria-label="FocusFlow home">
+        <span class="brand-mark"><span></span></span>
+        <span>FOCUS<span class="brand-accent">FLOW</span></span>
+      </button>
+      <div class="top-actions">
+        <button class="icon-btn" id="sound-btn" onclick="toggleAmbient()" title="Ambient sound" aria-label="Toggle ambient sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7M18 6a8 8 0 0 1 0 12"/></svg>
+        </button>
+        <button class="icon-btn" onclick="showStats()" title="Statistics" aria-label="View statistics">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/></svg>
+        </button>
+        <button class="avatar-btn" id="header-avatar" onclick="showAuth()" title="Account">Y</button>
+      </div>
+    </header>
+
+    <section id="join-screen" class="join-layout">
+      <div class="join-copy">
+        <p class="eyebrow"><span></span> FOCUS TOGETHER</p>
+        <h1>Turn intention into<br><em>momentum.</em></h1>
+        <p class="lead">Create a private focus room or enter a friend's code. Less noise, more progress.</p>
+
+        <div class="join-card">
+          <label for="username">Your name</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <input id="username" type="text" maxlength="24" placeholder="Enter your name" autocomplete="nickname">
+          </div>
+
+          <label for="room-code">Room code</label>
+          <div class="input-wrap code-wrap">
+            <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <input id="room-code" type="text" inputmode="numeric" maxlength="4" placeholder="4-digit code">
+          </div>
+
+          <button class="primary-btn" onclick="createOrJoinRoom()">
+            Enter focus room
+            <svg viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+          </button>
+        </div>
+
+        <div class="trust-row"><span class="live-dot"></span><strong>LIVE</strong><span id="online-count">0 people focusing now</span></div>
+      </div>
+
+      <div class="orbit-panel" aria-hidden="true">
+        <div class="orbit orbit-outer"><i></i><i></i><i></i></div>
+        <div class="orbit orbit-middle"><i></i><i></i></div>
+        <div class="core"><div class="core-ring"><span>25</span><small>MIN</small></div></div>
+        <div class="floating-card card-a"><span class="status-dot"></span><div><small>FOCUS STATE</small><strong>Deep work</strong></div></div>
+        <div class="floating-card card-b"><small>SESSION</small><strong>01 / 04</strong></div>
+      </div>
+    </section>
+
+    <section id="room-screen" class="room-layout hidden">
+      <aside class="room-sidebar">
+        <div class="room-label">CURRENT ROOM</div>
+        <button class="room-code" onclick="copyInvite()" title="Copy invite link">
+          <span id="room-code-display">0000</span>
+          <svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+
+        <div class="participants-head"><span>PARTICIPANTS</span><b id="participant-count">0</b></div>
+        <div id="user-list" class="participant-list"></div>
+
+        <button class="leave-btn" onclick="leaveRoom()">
+          <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3m11-9h6v18h-6"/></svg>
+          Leave room
+        </button>
+      </aside>
+
+      <div class="focus-stage">
+        <div class="stage-head">
+          <span class="eyebrow-small"><i></i> LIVE SESSION</span>
+          <div class="stage-actions">
+            <select id="sound-mode" class="sound-select" onchange="changeAmbientMode()" title="Ambient sound">
+              <option value="rain">Soft rain</option>
+              <option value="brown">Brown noise</option>
+              <option value="ocean">Ocean air</option>
+            </select>
+            <button class="icon-btn" onclick="showSettings()" title="Session settings" aria-label="Session settings">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a2 2 0 0 0 .4 2.2l.1.1-1.7 1.7-.1-.1a2 2 0 0 0-2.2-.4 2 2 0 0 0-1.2 1.8V20h-2.4v-.2a2 2 0 0 0-1.2-1.8 2 2 0 0 0-2.2.4l-.1.1-1.7-1.7.1-.1A2 2 0 0 0 7.6 15a2 2 0 0 0-1.8-1.2H5v-2.4h.8a2 2 0 0 0 1.8-1.2 2 2 0 0 0-.4-2.2l-.1-.1 1.7-1.7.1.1a2 2 0 0 0 2.2.4A2 2 0 0 0 12.3 5V4h2.4v1a2 2 0 0 0 1.2 1.8 2 2 0 0 0 2.2-.4l.1-.1 1.7 1.7-.1.1a2 2 0 0 0-.4 2.2 2 2 0 0 0 1.8 1.2h.8v2.4h-.8A2 2 0 0 0 19.4 15Z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="timer-shell">
+          <svg class="timer-svg" viewBox="0 0 260 260" aria-hidden="true">
+            <circle class="timer-track" cx="130" cy="130" r="118"></circle>
+            <circle id="progress" class="timer-progress" cx="130" cy="130" r="118"></circle>
+          </svg>
+          <div class="timer-content">
+            <span class="timer-mode" id="timer-mode">FOCUS SESSION</span>
+            <div id="timer">25:00</div>
+            <span class="timer-state" id="timer-state">Ready to focus</span>
+          </div>
+        </div>
+
+        <button id="start-btn" class="focus-btn" onclick="toggleFocus()">
+          <span class="play-icon"></span>
+          <span>Start focus</span>
+        </button>
+        <p class="sync-text" id="sync-text">Room synchronized</p>
+      </div>
+    </section>
+
+    <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card">
+        <button class="modal-close" onclick="closeModals()" aria-label="Close">×</button>
+        <p class="eyebrow"><span></span> PREFERENCES</p>
+        <h2 id="settings-title">Focus settings</h2>
+        <label for="focus-duration">Session duration</label>
+        <div class="duration-row">
+          <input id="focus-duration" type="number" min="1" max="120" value="25">
+          <span>minutes</span>
+        </div>
+        <button class="primary-btn" onclick="saveSettings()">Save session</button>
+      </div>
+    </div>
+
+    <div id="stats-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+      <div class="modal-card stats-card">
+        <button class="modal-close" onclick="closeModals()" aria-label="Close">×</button>
+        <p class="eyebrow"><span></span> PERFORMANCE</p>
+        <h2 id="stats-title">Your focus</h2>
+        <div id="stats-content" class="stats-grid"></div>
+      </div>
+    </div>
+
+    <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div class="modal-card">
+        <button class="modal-close" onclick="closeModals()" aria-label="Close">×</button>
+        <p class="eyebrow"><span></span> ACCOUNT</p>
+        <h2 id="auth-title">Sign in to FocusFlow</h2>
+        <label for="email">Email address</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24"><path d="M12 12v8m8-8v8m-8-8H4"/></svg>
+          <input id="email" type="email" placeholder="Enter your email" autocomplete="email">
+        </div>
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24"><path d="M12 12v8m8-8v8m-8-8H4"/></svg>
+          <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password">
+        </div>
+        <button class="primary-btn" onclick="signIn()">
+          Sign in
+          <svg viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+        </button>
+        <p class="switch-auth">Don't have an account? <button class="link-btn" onclick="showSignUp()">Sign up</button></p>
+      </div>
+    </div>
+
+    <div id="signup-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="signup-title">
+      <div class="modal-card">
+        <button class="modal-close" onclick="closeModals()" aria-label="Close">×</button>
+        <p class="eyebrow"><span></span> CREATE ACCOUNT</p>
+        <h2 id="signup-title">Join FocusFlow</h2>
+        <label for="signup-name">Display name</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <input id="signup-name" type="text" maxlength="24" placeholder="Choose a display name" autocomplete="name">
+        </div>
+        <label for="signup-email">Email address</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24"><path d="M12 12v8m8-8v8m-8-8H4"/></svg>
+          <input id="signup-email" type="email" placeholder="Enter your email" autocomplete="email">
+        </div>
+        <label for="signup-password">Password</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24"><path d="M12 12v8m8-8v8m-8-8H4"/></svg>
+          <input id="signup-password" type="password" placeholder="Create a password" autocomplete="new-password">
+        </div>
+        <button class="primary-btn" onclick="signUp()">
+          Create account
+          <svg viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+        </button>
+        <p class="switch-auth">Already have an account? <button class="link-btn" onclick="showSignIn()">Sign in</button></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
